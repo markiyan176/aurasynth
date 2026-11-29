@@ -1,0 +1,20 @@
+{
+  "agentPermissions": {
+    "allowedWritePaths": ["src/**", "tests/**", "evals/**", "docs/**"],
+    "readOnlyPaths": ["data/sample/**", ".github/workflows/**"],
+    "deniedPaths": [".env", ".env.local", "../**", "/etc/**", "C:\\Windows/**"],
+    "allowedCommands": [
+      "npm test",
+      "npm run typecheck",
+      "npm run demo",
+      "npm run eval",
+      "npm run mcp"
+    ],
+    "deniedCommands": [
+      "git push --force",
+      "git reset --hard",
+      "rm -rf /"
+    ],
+    "readerRoleToolWhitelist": "src/multi/reader-tools.json"
+  }
+}
