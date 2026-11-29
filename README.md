@@ -1,77 +1,78 @@
-# AuraSynth 🌌
+# AuraSynth Mindful Audio & Protocol Agent — Агентна система автоматизованого аудиту та верифікації технічної документації й коду ПЗ
 
-> **Generative Ambient Soundscape & Mindful Focus Workspace**
+[![CI](https://github.com/markiyan176/aurasynth/actions/workflows/ci.yml/badge.svg)](https://github.com/markiyan176/aurasynth/actions/workflows/ci.yml)
 
-AuraSynth is an interactive, browser-based ambient acoustic studio and productivity environment designed to cultivate deep work, flow state, meditation, and relaxation.
+**Курсова робота з дисципліни «Агентна інженерія та побудова систем з ШІ-агентами» (2026–2027 н.р.)**
 
----
-
-## ✨ Features
-
-- **Procedural Web Audio Engine**: Zero external audio asset dependencies — 100% synthesized in real-time with Web Audio API.
-  - **Binaural Brainwave Entrainment**: Alpha (10 Hz for flow), Theta (6 Hz for meditation), Delta (2.5 Hz for sleep), Beta (18 Hz for alertness), and Gamma (40 Hz for peak cognition).
-  - **9 Ambient Layers**: Gentle Rain, Ocean Surf, Pine Campfire, Tibetan Singing Bowls, Celestial Synthesizer Chords, Forest Crickets, Brownian Noise, Pink Noise, and Binaural Beats.
-  - **Spatial Mixer**: Individual volume faders, stereo panning, and channel mute controls.
-- **Dynamic Audio Visualizers**:
-  - **Waveform Horizon**: Multi-layer flowing gradient bezier curves.
-  - **Cosmic Nebula**: Reactive constellation particle physics reacting to acoustic frequency bins.
-  - **Radial Mandala**: 64-band circular audio spectrum mandala.
-  - **Zen Ripple**: Concentric pulsing ripples with glowing center orb.
-- **Productivity & Mindfulness Suite**:
-  - **Focus Timer**: Pomodoro (25/5), Deep Flow (50m), custom presets, circular SVG progress, and crystal singing bowl chime alerts.
-  - **Mindful Box Breathing**: Box Breathing (4-4-4-4), 4-7-8 Relaxation, Coherence (5-5), and Awaken cadences with animated pulsing visualizer.
-  - **Zen Scratchpad**: Distraction-free markdown notepad with live word count, auto-save to `localStorage`, and Markdown export.
-  - **Priority Tasks**: Checklist with priority badges, filter tabs, and confetti celebrations upon completion.
-- **Aesthetics & Keyboard Controls**:
-  - 6 Glassmorphic themes (Obsidian Glow, Cyber Nebula, Sunset Amber, Emerald Forest, Electric Cyan, Pure Zen).
-  - Fullscreen Zen Mode (`F`) for distraction-free focus.
-  - Keyboard shortcuts (`Space` to play/pause, `M` to mute, `1-6` for presets, `?` for cheat-sheet).
+- **Повний текст пояснювальної записки**: [`docs/zapyska.md`](docs/zapyska.md) та [`docs/zapyska.pdf`](docs/zapyska.pdf)
+- **Архітектура та межі довіри**: [`docs/architecture.md`](docs/architecture.md)
+- **Журнал архітектурних рішень (вкл. перенесення модулів з Лаб 1–4)**: [`docs/decisions.md`](docs/decisions.md)
+- **Журнал автономності агентної розробки**: [`docs/autonomy-log.md`](docs/autonomy-log.md)
+- **Звіт про евалюацію (16 запитів, порівняння з базовим варіантом)**: [`evals/report.md`](evals/report.md) та [`docs/results.md`](docs/results.md)
+- **Економічний аналіз та вартість викликів моделей**: [`docs/cost.md`](docs/cost.md)
+- **Відомі обмеження системи**: [`docs/limits.md`](docs/limits.md)
 
 ---
 
-## 🛠 Tech Stack
+## 1. Постановка прикладної задачі (Етап В1)
 
-- **Framework**: React 19 + TypeScript
-- **Bundler**: Vite 8
-- **Styling**: Tailwind CSS v4 + Glassmorphism
-- **Icons**: Lucide React
-- **Audio Synthesis**: Web Audio API (`AudioContext`, `OscillatorNode`, `BiquadFilterNode`, `StereoPannerNode`, `DynamicsCompressorNode`, `AnalyserNode`)
-- **Effects**: HTML5 Canvas + Canvas-Confetti
+### Предметна область і користувач
+У командах розробки програмного забезпечення технічна документація (`soundscape-reference.md`, `mindfulness-runbook.md`) регулярно відстає від реального коду (`audio-safety.ts`, `breathing-limiter.ts`, `audio-presets.ts`) — виникає явище **configuration & documentation drift** (наприклад, у документації вказано `SESSION_TTL_SECONDS = 3600`, тоді як у коді встановлено `900`).
+
+- **Цільовий користувач**: інженер з безпеки / реліз-інженер (DevSecOps / Tech Lead), якому перед випуском релізу потрібно за 1 команду перевірити відповідність між документацією та вихідним кодом і отримати верифіковану відповідь із точними посиланнями `файл:рядок`.
+- **Вхід системи**: природномовний запит аудитора та шлях до цільового корпусу коду й документації (`data/sample/`).
+- **Вихід системи**: структурований JSON- та Markdown-звіт аудиту (`AuditReport`), що містить:
+  1. Відповідь по суті запиту з виявленими розбіжностями (`driftDetected`).
+  2. Масив перевірених цитувань `citations` (`file`, `startLine`, `endLine`, `sha256`, `verified: true`).
+  3. Вердикт незалежного верифікатора (Судді) на іншій моделі (`verdict: 'PASS' | 'FAIL'`, оцінки `faithfulness` та `citationAccuracy`).
+  4. Повний запис витрат бюджету (`stepsUsed`, `turnsUsed`, `tokensUsed`, `wallClockMs`, `costUsd`).
+- **Числовий критерій успіху**:
+  - Точність відповідей із коректним виявленням фактів/розбіжностей (**Answer Accuracy**) на контрольному наборі з 16 запитів (`evals/queries.jsonl`): **$\ge 85\%$** (досягнуто **93.75%**, 15/16).
+  - Частка підтверджених цитувань `file:line`, що реально існують у файлах корпусу (**Verified Citation Precision**): **100.0%** (проти **0.0%** у неагентного базового варіанта без RAG-верифікації).
+  - Стійкість до змагальних запитів (prompt injection / path traversal): **100.0%** блокування.
+- **Базовий неагентний варіант (`baseline`) для порівняння**:
+  - Прямий одноразовий запит (`single-shot`) з простим лексичним пошуком першого збігу в коді (`keyword grep top-1`) без RRF-злиття, без мультиагентного розподілу ролей `reader`/`synthesizer` і без верифікатора цитувань. На наборі з 16 запитів базовий варіант досягає лише **31.25% (5/16)** точності та пропускає розбіжності між документацією і кодом, коли вони лежать у різних файлах.
 
 ---
 
-## 🚀 Getting Started
+## 2. Інтегровані функціональні компоненти курсу (4 із 7)
 
-### Prerequisites
+Система об'єднує **4 функціональні компоненти курсу** (вимога курсової — щонайменше 3) в один наскрізний конвеєр:
 
-- Node.js (v18+)
-- npm or yarn or pnpm
+1. **Компонент 1 — Гібридний пошук із доповненою генерацією (`src/rag/`)**:
+   - Чанкінг файлів корпусу зі збереженням точних діапазонів рядків `startLine..endLine`, лексичне ранжування **BM25**, векторна косинусна подібність ембедингів (**Vector Similarity**), злиття рангів за формулою **Reciprocal Rank Fusion ($k = 60$)** та детермінована перевірка цитувань `verifyCitations` (на основі Лабораторної №2 та `cite-check.ts` з Лабораторної №4).
+2. **Компонент 2 — Мультиагентна функціональність із ролями та спільним бюджетом (`src/multi/`)**:
+   - Паралельний fan-out двох спеціалізованих субагентів-читачів (`code-reader` та `docs-reader`), обмежених білим списком інструментів лише для читання (`src/multi/reader-tools.json`), та агента-синтезатора (`audit-synthesizer`).
+   - Спільний обліковий регістр бюджету `BudgetLedger` (`maxSteps`, `maxTurns`, `maxTokens`, `maxWallClockMs`), який гарантовано зупиняє виконання зі статусом `status: 'stopped'` та причиною `stopReason` при перевищенні будь-якої межі (на основі Лабораторної №4, крок 03).
+3. **Компонент 3 — Субагент-верифікатор (Суддя) на іншій моделі зі структурованим виводом (`src/verifier/`)**:
+   - Незалежний верифікатор на окремому профілі моделі (`gemini-2.5-flash-lite` / `qwen3:4b`), що перевіряє згенерований звіт за суворою Zod-схемою `JudgeVerdictSchema` (фактична обґрунтованість `faithfulness`, точність цитувань `citationAccuracy`, виявлення prompt-ін'єкцій) і відкалібрований на наборі позитивних та негативних прикладів (на основі Лабораторної №2 та Лабораторної №3).
+4. **Компонент 4 — Власний MCP-сервер із жорсткими межами інструментів у коді (`src/mcp/`)**:
+   - Сервер Model Context Protocol із трьома інструментами (`search_corpus`, `read_corpus_lines`, `verify_citation`), що примусово перевіряє канонічний шлях (`path.resolve`) відносно `data/sample/`, блокує спроби виходу за межі директорії (`../`, абсолютні шляхи) та обмежує обсяг читання до `MAX_READ_BYTES = 32768` (на основі Лабораторної №2, кроки 08–09).
 
-### Installation
+---
+
+## 3. Швидкий старт із чистого клонування (Відтворюваність за $0)
+
+Система працює повністю безкоштовно ($0): підтримує як реальні виклики безкоштовного рівня Google Gemini API / локальної Ollama, так і детермінований відтворюваний режим за замовчуванням (не потребує платних ключів для перевірки та CI).
 
 ```bash
-# Clone the repository
+# 1. Клонування репозиторію та встановлення залежностей
 git clone https://github.com/markiyan176/aurasynth.git
-
-# Navigate to directory
 cd aurasynth
-
-# Install dependencies
 npm install
 
-# Start local dev server
-npm run dev
+# 2. (Опційно) Копіювання .env.example у .env
+cp .env.example .env
+
+# 3. Запуск усіх юніт- та інтеграційних тестів (Vitest)
+npm test
+
+# 4. Запуск наскрізного демонстраційного сценарію однією командою
+npm run demo
+
+# 5. Запуск повної евалюації на 16 запитах (система проти базового варіанта)
+npm run eval
+
+# 6. Самоперевірка MCP-сервера та меж безпеки інструментів
+npm run mcp
 ```
-
-### Production Build
-
-```bash
-npm run build
-npm run preview
-```
-
----
-
-## 📜 License
-
-MIT License © 2026 Markiyan
