@@ -22,5 +22,14 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    "src/rag",
+    "src/multi",
+    "src/verifier",
+    "src/mcp",
+    "src/agent-cli.ts",
+    "src/models.ts",
+    "src/cost.ts"
+  ]
 }

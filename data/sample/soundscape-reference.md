@@ -13,4 +13,4 @@
 
 ## 3. Нормалізація URL аудіо-стрімів та IPv6
 - Парсер `parseEndpointUrl` підтримує IPv6-літерали у квадратних дужках (наприклад, `http://[::1]:8080/health`) і приводить схему та хост до нижнього регістру.
-- Дозволені хости перенаправлення (`ALLOWED_REDIRECT_HOSTS`): `paygate.internal`, `api.paygate.internal`, `[::1]`.
+- Дозволені хости перенаправлення (`ALLOWED_REDIRECT_HOSTS`): `aurasynth.internal`, `api.aurasynth.internal`, `[::1]`.

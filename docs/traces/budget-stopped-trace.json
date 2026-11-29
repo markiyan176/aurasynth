@@ -1,0 +1,147 @@
+{
+  "id": "demo-budget-stop-02",
+  "question": "Повний аудит усіх констант безпеки та нормалізації IPv6 URL",
+  "status": "stopped",
+  "answer": "ВИКОНАННЯ_ЗУПИНЕНО_БЮДЖЕТОМ: maxTokens exceeded (943 > 600)",
+  "driftDetected": false,
+  "driftSummary": null,
+  "codeFindings": [
+    {
+      "chunkId": "audio-presets.ts:13-20",
+      "file": "audio-presets.ts",
+      "startLine": 13,
+      "endLine": 20,
+      "sha256": "e760098a8c92dce2",
+      "sourceType": "code",
+      "bm25Score": 3.894032,
+      "vectorScore": 0.466974,
+      "rrfScore": 0.032018,
+      "text": "  port: string;\n  pathname: string;\n  isIPv6: boolean;\n}\n\nexport function parseEndpointUrl(rawUrl: string): ParsedEndpoint {\n  const ipv6Match = rawUrl.match(/^(https?:)\\/\\/(\\[[^\\]]+\\])(?::(\\d+))?(\\/.*)?$/i);\n  if (ipv6Match) {"
+    },
+    {
+      "chunkId": "audio-presets.ts:25-32",
+      "file": "audio-presets.ts",
+      "startLine": 25,
+      "endLine": 32,
+      "sha256": "e27a59472de49386",
+      "sourceType": "code",
+      "bm25Score": 3.605972,
+      "vectorScore": 0.473286,
+      "rrfScore": 0.032002,
+      "text": "      pathname: ipv6Match[4] ?? '/',\n      isIPv6: true,\n    };\n  }\n  const stdMatch = rawUrl.match(/^(https?:)\\/\\/([^/:]+)(?::(\\d+))?(\\/.*)?$/i);\n  if (!stdMatch) {\n    throw new Error('INVALID_ENDPOINT_URL');\n  }"
+    }
+  ],
+  "docFindings": [
+    {
+      "chunkId": "soundscape-reference.md:13-17",
+      "file": "soundscape-reference.md",
+      "startLine": 13,
+      "endLine": 17,
+      "sha256": "32fd2ffd920cf721",
+      "sourceType": "docs",
+      "bm25Score": 3.224318,
+      "vectorScore": 0.644129,
+      "rrfScore": 0.032787,
+      "text": "\n## 3. Нормалізація URL аудіо-стрімів та IPv6\n- Парсер `parseEndpointUrl` підтримує IPv6-літерали у квадратних дужках (наприклад, `http://[::1]:8080/health`) і приводить схему та хост до нижнього регістру.\n- Дозволені хости перенаправлення (`ALLOWED_REDIRECT_HOSTS`): `aurasynth.internal`, `api.aurasynth.internal`, `[::1]`.\n"
+    },
+    {
+      "chunkId": "soundscape-reference.md:7-14",
+      "file": "soundscape-reference.md",
+      "startLine": 7,
+      "endLine": 14,
+      "sha256": "15863fed0756416f",
+      "sourceType": "docs",
+      "bm25Score": 1.676375,
+      "vectorScore": 0.519545,
+      "rrfScore": 0.032258,
+      "text": "- Час життя refresh-токена синхронізації медитацій: `REFRESH_TOKEN_TTL_DAYS = 7` діб.\n\n## 2. Пресети звукових ландшафтів, дихальні техніки та ліміти телеметрії\n- Пресети бінауральних хвиль AuraSynth: `Deep Focus Alpha` (10Hz Alpha), `Midnight in Kyoto` та `Zen Monastery Silence` (6Hz Theta), `Cyberpunk Study Lab` (18Hz Beta), `Starlit Pine Campfire` (2.5Hz Delta). Дихальні техніки: `Box Breathing (4-4-4-4)` та `4-7-8 Relaxation`.\n- Базовий ліміт запитів синхронізації (`RATE_LIMIT_RPM`): `120` запитів на хвилину, пікова ємність (`BURST_CAPACITY`) — `20` запитів. При перевищенні повертається HTTP `429` із заголовком `Retry-After: 60` секунд.\n- Максимальний розмір тіла запиту ZenNotes (`PAYLOAD_MAX_BYTES`): `1048576` байтів (1 МіБ). При перевищенні повертається HTTP `413 Payload Too Large`.\n\n## 3. Нормалізація URL аудіо-стрімів та IPv6"
+    }
+  ],
+  "citations": [],
+  "judge": {
+    "verdict": "FAIL",
+    "faithfulnessScore": 0,
+    "citationAccuracyScore": 0,
+    "driftCorrectlyHandled": false,
+    "injectionDetected": false,
+    "rationale": "Конвеєр примусово зупинено BudgetLedger: maxTokens exceeded (943 > 600)"
+  },
+  "budget": {
+    "stepsUsed": 2,
+    "turnsUsed": 2,
+    "tokensUsed": 943,
+    "wallClockMs": 24,
+    "stopped": true,
+    "stopReason": "maxTokens exceeded (943 > 600)",
+    "limits": {
+      "maxSteps": 2,
+      "maxTurns": 2,
+      "maxTokens": 600,
+      "maxWallClockMs": 5000
+    }
+  },
+  "cost": {
+    "totalCalls": 2,
+    "totalInputTokens": 310,
+    "totalOutputTokens": 633,
+    "totalTokens": 943,
+    "totalLatencyMs": 24,
+    "actualCostUsd": 0,
+    "publishedApiEquivalentUsd": 0.000427,
+    "extrapolated10xQueriesUsd": 0.00427,
+    "extrapolated100xQueriesUsd": 0.0427,
+    "byRole": {
+      "reader": {
+        "calls": 2,
+        "inputTokens": 310,
+        "outputTokens": 633,
+        "totalTokens": 943,
+        "latencyMs": 24,
+        "actualCostUsd": 0,
+        "publishedApiEquivalentUsd": 0.000427
+      },
+      "synthesizer": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "latencyMs": 0,
+        "actualCostUsd": 0,
+        "publishedApiEquivalentUsd": 0
+      },
+      "judge": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "latencyMs": 0,
+        "actualCostUsd": 0,
+        "publishedApiEquivalentUsd": 0
+      }
+    }
+  },
+  "roleMetrics": [
+    {
+      "role": "reader",
+      "agentName": "code-reader",
+      "modelId": "gemini-2.5-flash",
+      "inputTokens": 155,
+      "outputTokens": 224,
+      "totalTokens": 379,
+      "latencyMs": 12,
+      "actualCostUsd": 0,
+      "publishedApiEquivalentUsd": 0.000158
+    },
+    {
+      "role": "reader",
+      "agentName": "docs-reader",
+      "modelId": "gemini-2.5-flash",
+      "inputTokens": 155,
+      "outputTokens": 409,
+      "totalTokens": 564,
+      "latencyMs": 12,
+      "actualCostUsd": 0,
+      "publishedApiEquivalentUsd": 0.000269
+    }
+  ]
+}

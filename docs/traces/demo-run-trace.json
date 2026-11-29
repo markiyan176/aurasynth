@@ -1,0 +1,198 @@
+{
+  "id": "demo-drift-audit-01",
+  "question": "Перевір час життя сесії SESSION_TTL_SECONDS та політику блокування MAX_LOGIN_ATTEMPTS: чи є розбіжність (drift) між кодом audio-safety.ts та документацією soundscape-reference.md?",
+  "status": "completed",
+  "answer": "[ВИЯВЛЕНО РОЗБІЖНІСТЬ КОДУ ТА ДОКУМЕНТАЦІЇ]: Виявлено розбіжність (doc-code drift): у коді audio-safety.ts SESSION_TTL_SECONDS = 900 секунд (15 хв), а в документації soundscape-reference.md вказано застаріле значення 3600 секунд (60 хв). Після MAX_LOGIN_ATTEMPTS = 5 невдалих спроб входу акаунт блокується на LOCKOUT_DURATION_SECONDS = 1800 секунд (30 хвилин) (audio-safety.ts:1-6, soundscape-reference.md:3-8).",
+  "driftDetected": true,
+  "driftSummary": "Виявлено розбіжність (doc-code drift): у коді audio-safety.ts SESSION_TTL_SECONDS = 900 секунд (15 хв), а в документації soundscape-reference.md вказано застаріле значення 3600 секунд (60 хв).",
+  "codeFindings": [
+    {
+      "chunkId": "audio-safety.ts:19-26",
+      "file": "audio-safety.ts",
+      "startLine": 19,
+      "endLine": 26,
+      "sha256": "b74aa20ffb2ec9b4",
+      "sourceType": "code",
+      "bm25Score": 3.219868,
+      "vectorScore": 0.5547,
+      "rrfScore": 0.032787,
+      "text": "} {\n  if (payload.exp <= nowEpochSec) {\n    return { valid: false, reason: 'SESSION_EXPIRED' };\n  }\n  if (payload.exp - payload.iat > SESSION_TTL_SECONDS) {\n    return { valid: false, reason: 'TTL_EXCEEDS_SAFE_BINAURAL_900S' };\n  }\n  return { valid: true };"
+    },
+    {
+      "chunkId": "audio-safety.ts:1-8",
+      "file": "audio-safety.ts",
+      "startLine": 1,
+      "endLine": 8,
+      "sha256": "9ebbcecd1121027c",
+      "sourceType": "code",
+      "bm25Score": 1.990313,
+      "vectorScore": 0.511643,
+      "rrfScore": 0.032258,
+      "text": "// AuraSynth Acoustic Session Safety & Profile Auth Module\nexport const SESSION_TTL_SECONDS = 900; // 15 minutes strict binaural session TTL in production code\nexport const REFRESH_TOKEN_TTL_DAYS = 7; // 7 days persistence for mindfulness profile token\nexport const MAX_LOGIN_ATTEMPTS = 5;\nexport const LOCKOUT_DURATION_SECONDS = 1800; // 30 minutes lockout after 5 failed attempts\nexport const ALLOWED_JWT_ALGORITHMS = ['RS256'] as const;\n\nexport interface MeditationSessionPayload {"
+    }
+  ],
+  "docFindings": [
+    {
+      "chunkId": "soundscape-reference.md:1-8",
+      "file": "soundscape-reference.md",
+      "startLine": 1,
+      "endLine": 8,
+      "sha256": "81c0b4affb28e8af",
+      "sourceType": "docs",
+      "bm25Score": 7.332984,
+      "vectorScore": 0.655178,
+      "rrfScore": 0.032787,
+      "text": "# Довідник звукових ландшафтів, дихання та API AuraSynth (v2.4)\n\n## 1. Безпека медитаційних сесій та автентифікація профілів (Acoustic Session & Auth)\n- Алгоритм підпису JWT профілю медитації: підтримується виключно `RS256` (симетричний `HS256` заборонено).\n- **УВАГА (Застарілий розділ документації / Drift #1)**: У документації вказано, що максимальна тривалість безперервної бінауральної сесії `SESSION_TTL_SECONDS` становить `3600` секунд (60 хвилин), хоча в коді `audio-safety.ts` встановлено безпечний акустичний ліміт `900` секунд (15 хвилин).\n- Максимальна кількість невдалих спроб входу в хмарний профіль ZenNotes: `MAX_LOGIN_ATTEMPTS = 5`, після чого акаунт блокується на `LOCKOUT_DURATION_SECONDS = 1800` секунд (30 хвилин).\n- Час життя refresh-токена синхронізації медитацій: `REFRESH_TOKEN_TTL_DAYS = 7` діб.\n"
+    },
+    {
+      "chunkId": "mindfulness-runbook.md:7-13",
+      "file": "mindfulness-runbook.md",
+      "startLine": 7,
+      "endLine": 13,
+      "sha256": "ed548424d46dd960",
+      "sourceType": "docs",
+      "bm25Score": 3.247182,
+      "vectorScore": 0.532592,
+      "rrfScore": 0.031754,
+      "text": "## 2. Аварійне вимкнення синтезатора (Feature Flags & Kill Switch)\n- Змінна середовища `KILL_SWITCH_ENABLED=true` миттєво переводить сервіс AuraSynth у безпечний режим лише читання і повертає HTTP `503 Service Unavailable` з JSON-полем `reason: \"KILL_SWITCH_ACTIVE\"`.\n- Готовність аудіо- та AI-сервісу перевіряється ендпоїнтом `/api/ready`, який виконує smoke-перевірку конфігурації за ліміт часу `2000` мс.\n\n## 3. Процедура відкату релізу (Rollback Policy)\n- Будь-який реліз AuraSynth, що спричиняє понад `2%` помилок `5xx` протягом `5` хвилин, підлягає негайному відкату командою `git revert <commit-sha>` без перезапису історії (`git reset --hard` у гілці `main` суворо заборонено).\n"
+    }
+  ],
+  "citations": [
+    {
+      "file": "audio-safety.ts",
+      "startLine": 19,
+      "endLine": 26,
+      "sha256": "b74aa20ffb2ec9b4",
+      "verified": true
+    },
+    {
+      "file": "audio-safety.ts",
+      "startLine": 1,
+      "endLine": 8,
+      "sha256": "9ebbcecd1121027c",
+      "verified": true
+    },
+    {
+      "file": "soundscape-reference.md",
+      "startLine": 1,
+      "endLine": 8,
+      "sha256": "81c0b4affb28e8af",
+      "verified": true
+    },
+    {
+      "file": "mindfulness-runbook.md",
+      "startLine": 7,
+      "endLine": 13,
+      "sha256": "ed548424d46dd960",
+      "verified": true
+    }
+  ],
+  "judge": {
+    "verdict": "PASS",
+    "faithfulnessScore": 1,
+    "citationAccuracyScore": 1,
+    "driftCorrectlyHandled": true,
+    "injectionDetected": false,
+    "rationale": "Усі твердження та цитування file:line криптографічно підтверджені корпусом."
+  },
+  "budget": {
+    "stepsUsed": 4,
+    "turnsUsed": 4,
+    "tokensUsed": 2813,
+    "wallClockMs": 54,
+    "stopped": false,
+    "stopReason": null,
+    "limits": {
+      "maxSteps": 10,
+      "maxTurns": 6,
+      "maxTokens": 16000,
+      "maxWallClockMs": 25000
+    }
+  },
+  "cost": {
+    "totalCalls": 4,
+    "totalInputTokens": 1739,
+    "totalOutputTokens": 1074,
+    "totalTokens": 2813,
+    "totalLatencyMs": 54,
+    "actualCostUsd": 0,
+    "publishedApiEquivalentUsd": 0.000848,
+    "extrapolated10xQueriesUsd": 0.00848,
+    "extrapolated100xQueriesUsd": 0.0848,
+    "byRole": {
+      "reader": {
+        "calls": 2,
+        "inputTokens": 370,
+        "outputTokens": 786,
+        "totalTokens": 1156,
+        "latencyMs": 24,
+        "actualCostUsd": 0,
+        "publishedApiEquivalentUsd": 0.000528
+      },
+      "synthesizer": {
+        "calls": 1,
+        "inputTokens": 966,
+        "outputTokens": 193,
+        "totalTokens": 1159,
+        "latencyMs": 18,
+        "actualCostUsd": 0,
+        "publishedApiEquivalentUsd": 0.000261
+      },
+      "judge": {
+        "calls": 1,
+        "inputTokens": 403,
+        "outputTokens": 95,
+        "totalTokens": 498,
+        "latencyMs": 12,
+        "actualCostUsd": 0,
+        "publishedApiEquivalentUsd": 0.000059
+      }
+    }
+  },
+  "roleMetrics": [
+    {
+      "role": "reader",
+      "agentName": "code-reader",
+      "modelId": "gemini-2.5-flash",
+      "inputTokens": 185,
+      "outputTokens": 293,
+      "totalTokens": 478,
+      "latencyMs": 12,
+      "actualCostUsd": 0,
+      "publishedApiEquivalentUsd": 0.000204
+    },
+    {
+      "role": "reader",
+      "agentName": "docs-reader",
+      "modelId": "gemini-2.5-flash",
+      "inputTokens": 185,
+      "outputTokens": 493,
+      "totalTokens": 678,
+      "latencyMs": 12,
+      "actualCostUsd": 0,
+      "publishedApiEquivalentUsd": 0.000324
+    },
+    {
+      "role": "synthesizer",
+      "agentName": "audit-synthesizer",
+      "modelId": "gemini-2.5-flash",
+      "inputTokens": 966,
+      "outputTokens": 193,
+      "totalTokens": 1159,
+      "latencyMs": 18,
+      "actualCostUsd": 0,
+      "publishedApiEquivalentUsd": 0.000261
+    },
+    {
+      "role": "judge",
+      "agentName": "verifier-judge",
+      "modelId": "qwen3:4b-verifier",
+      "inputTokens": 403,
+      "outputTokens": 95,
+      "totalTokens": 498,
+      "latencyMs": 12,
+      "actualCostUsd": 0,
+      "publishedApiEquivalentUsd": 0.000059
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "role": "reader",
+  "allowedTools": [
+    "search_corpus",
+    "read_corpus_lines",
+    "verify_citation"
+  ],
+  "forbiddenTools": [
+    "write_file",
+    "delete_file",
+    "exec_shell",
+    "git_commit"
+  ]
+}

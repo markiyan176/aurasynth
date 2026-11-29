@@ -18,6 +18,7 @@ import { BreathingGuide } from './components/BreathingGuide';
 import { ZenNotes } from './components/ZenNotes';
 import { FocusTasks } from './components/FocusTasks';
 import { ShortcutsModal } from './components/ShortcutsModal';
+import { AgentWorkspacePanel } from './components/AgentWorkspacePanel';
 import { Play, Pause, Maximize2, Minimize2, Sparkles } from 'lucide-react';
 
 export function App() {
@@ -278,6 +279,9 @@ export function App() {
             </div>
           </div>
         </div>
+
+        {/* Multi-Agent Coursework Panel: Hybrid RAG + BudgetLedger + Verifier Judge + MCP */}
+        <AgentWorkspacePanel onSelectPreset={handleSelectPreset} />
       </main>
 
       {/* Floating Zen Mode Trigger (Minimal distraction-free HUD) */}

@@ -1,7 +1,9 @@
-name: Deploy to GitHub Pages
+name: CI & Deploy to GitHub Pages
 
 on:
   push:
+    branches: [main, master]
+  pull_request:
     branches: [main, master]
   workflow_dispatch:
 
@@ -27,13 +29,22 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
-      - name: Build project
+      - name: Run unit & integration tests (4 coursework components)
+        run: npm test
+
+      - name: Run end-to-end multi-agent demo & budget stop check
+        run: npm run demo
+
+      - name: Run 16-query evaluation suite vs baseline
+        run: npm run eval
+
+      - name: Build AuraSynth web application
         run: npm run build
 
       - name: Setup Pages

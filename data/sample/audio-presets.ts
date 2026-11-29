@@ -1,5 +1,5 @@
 // AuraSynth Soundscape Presets & Stream Endpoint Normalizer (with IPv6 support from Lab 4 ufo fix)
-export const ALLOWED_REDIRECT_HOSTS = ['paygate.internal', 'api.paygate.internal', '[::1]'] as const;
+export const ALLOWED_REDIRECT_HOSTS = ['aurasynth.internal', 'api.aurasynth.internal', '[::1]'] as const;
 export const AURASYNTH_BINAURAL_FREQUENCIES_HZ = {
   alpha_deep_focus: 10,
   theta_kyoto_zen: 6,

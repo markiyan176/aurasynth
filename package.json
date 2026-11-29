@@ -1,13 +1,20 @@
 {
   "name": "aurasynth",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Курсова робота: AuraSynth — Генеративний простір звукових ландшафтів та медитації з мультиагентною системою аудиту, гібридним RAG, MCP-сервером і каліброваним верифікатором",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "demo": "tsx src/agent-cli.ts",
+    "start": "tsx src/agent-cli.ts",
+    "mcp": "tsx src/mcp/server.ts --self-test",
+    "test": "vitest run",
+    "eval": "tsx evals/run.ts",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -18,7 +25,8 @@
     "postcss": "^8.5.26",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
@@ -26,7 +34,9 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
     "oxlint": "^1.79.0",
+    "tsx": "^4.19.3",
     "typescript": "~6.0.2",
-    "vite": "^8.2.2"
+    "vite": "^8.2.2",
+    "vitest": "^3.0.6"
   }
 }
